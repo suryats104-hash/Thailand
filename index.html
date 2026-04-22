@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thailand — Off The Tourist Map</title>
+<meta name="description" content="8-day cinematic Thailand itinerary: Bangkok, Pattaya, Krabi, Phi Phi, Phuket. May 17-24, 2025.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --black: #06060a;
+  --gold: #FFD100;
+  --pink: #FF1F6B;
+  --teal: #00E5C8;
+  --white: #F5F0E8;
+  --dim: rgba(245,240,232,0.55);
+  --card-bg: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.09);
+  --orange: #FF8C00;
+  --purple: #7B61FF;
+  --coral: #FF6B6B;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  background: var(--black); color: var(--white);
+  font-family: 'Outfit', sans-serif; overflow-x: hidden; cursor: none;
+}
+
+/* LOADER */
+#loader {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--black);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+#loader .loader-text {
+  font-family: 'Bebas Neue', sans-serif; font-size: 24px;
+  letter-spacing: 8px; color: var(--gold); margin-bottom: 32px;
+}
+#loader .loader-bar {
+  width: 200px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;
+}
+#loader .loader-fill {
+  height: 100%; width: 0; background: var(--gold); border-radius: 2px;
+  transition: width 0.3s;
+}
+
+/* CURSOR */
+#cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--gold); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1.5px solid var(--gold); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s;
+  opacity: 0.6;
+}
+
+/* GRAIN */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9000; opacity: 0.4;
+}
+
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 18px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  backdrop-filter: blur(20px); background: rgba(6,6,10,0.7);
+  border-bottom: 1px solid rgba(255,209,0,0.12);
+  transform: translateY(-100%); opacity: 0;
+}
+nav.visible { transform: translateY(0); opacity: 1; transition: all 0.6s ease; }
+.nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--gold); }
+.nav-days { display: flex; gap: 6px; }
+.nav-day {
+  font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px;
+  padding: 5px 14px; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px; color: var(--dim); text-decoration: none; transition: all 0.2s;
+}
+.nav-day:hover, .nav-day.active { border-color: var(--gold); color: var(--gold); background: rgba(255,209,0,0.07); }
+.nav-tag { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--teal); }
+
+/* HERO SEQUENCE */
+#hero-wrapper { position: relative; height: 500vh; }
+#hero-sticky {
+  position: sticky; top: 0; width: 100%; height: 100vh;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.hero-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: none;
+}
+.hero-frame::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(6,6,10,0.4) 0%, rgba(6,6,10,0.7) 60%, var(--black) 100%);
+}
+.hero-frame:first-child { opacity: 1; }
+
+.hero-overlay {
+  position: relative; z-index: 2; text-align: center;
+  padding: 0 48px; max-width: 1000px;
+}
+.hero-overline {
+  font-family: 'Space Mono', monospace; font-size: 12px;
+  letter-spacing: 6px; color: var(--teal); margin-bottom: 24px; opacity: 0;
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(70px, 14vw, 180px); line-height: 0.9;
+  letter-spacing: -2px; margin-bottom: 32px;
+}
+.hero-title .gold { color: var(--gold); }
+.hero-title .pink { color: var(--pink); }
+.hero-title .teal { color: var(--teal); }
+.hero-location {
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 6vw, 72px);
+  letter-spacing: 4px; opacity: 0;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 2; white-space: nowrap;
+}
+.hero-meta {
+  display: flex; gap: 48px; align-items: flex-end; justify-content: center;
+  opacity: 0;
+}
+.hero-stat .label {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  letter-spacing: 3px; color: var(--dim); display: block; margin-bottom: 4px;
+}
+.hero-stat .value { font-size: 28px; font-weight: 700; line-height: 1; }
+.hero-stat .value.g { color: var(--gold); }
+.hero-stat .value.p { color: var(--pink); }
+.hero-stat .value.t { color: var(--teal); }
+
+.scroll-indicator {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.scroll-indicator span {
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; color: var(--dim);
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s infinite;
+}
+
+/* PROGRESS BAR */
+#scroll-progress {
+  position: fixed; top: 0; left: 0; height: 3px; z-index: 101;
+  background: linear-gradient(90deg, var(--gold), var(--pink), var(--teal));
+  width: 0; transition: none;
+}
+
+/* ROUTE STRIP */
+.route-strip {
+  position: relative; z-index: 1; padding: 24px 48px;
+  background: var(--gold); display: flex; overflow: hidden;
+}
+.route-text {
+  font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+  letter-spacing: 4px; color: var(--black); white-space: nowrap;
+  animation: marquee 20s linear infinite;
+}
+.route-sep { color: var(--black); opacity: 0.3; margin: 0 20px; font-size: 20px; }
+
+/* SECTION IMAGES */
+.section-image {
+  position: relative; width: 100%; height: 60vh; overflow: hidden;
+  margin-bottom: -1px;
+}
+.section-image img {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.1);
+}
+.section-image::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, var(--black) 0%, transparent 30%, transparent 70%, var(--black) 100%);
+}
+.section-image .img-label {
+  position: absolute; bottom: 40px; left: 48px; z-index: 2;
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 6vw, 80px);
+  letter-spacing: 4px; line-height: 1;
+}
+
+/* SECTIONS */
+section { position: relative; z-index: 1; padding: 120px 48px; }
+.section-label {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 5px; color: var(--dim); margin-bottom: 16px;
+}
+
+/* DAY CARDS */
+#days { padding-top: 60px; }
+.days-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 60px; }
+.days-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 6vw, 80px); letter-spacing: 2px; }
+.days-subtitle { font-size: 14px; color: var(--dim); max-width: 320px; text-align: right; line-height: 1.6; }
+
+.day-card {
+  display: grid; grid-template-columns: 220px 1fr; gap: 0;
+  border: 1px solid var(--card-border); border-radius: 2px;
+  margin-bottom: 2px; background: var(--card-bg); overflow: hidden;
+  transition: all 0.4s; opacity: 0; transform: translateY(40px);
+}
+.day-card.visible { opacity: 1; transform: translateY(0); }
+.day-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+
+.day-left {
+  padding: 40px 32px; border-right: 1px solid var(--card-border);
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.day-left::after {
+  content: attr(data-day); position: absolute; bottom: -10px; right: -10px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 100px; line-height: 1;
+  color: rgba(255,255,255,0.03); pointer-events: none;
+}
+.day-number { font-family: 'Bebas Neue', sans-serif; font-size: 72px; line-height: 1; }
+.day-accent { display: block; }
+.day-date { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--dim); margin-top: 8px; }
+.day-city { font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-top: auto; padding-top: 24px; }
+.city-tag {
+  display: inline-block; padding: 4px 12px; border-radius: 100px;
+  font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-top: 8px;
+}
+
+.day-right { padding: 40px 48px; }
+.day-headline { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 1px; line-height: 1.1; margin-bottom: 20px; }
+.day-desc { font-size: 15px; line-height: 1.8; color: var(--dim); margin-bottom: 28px; }
+.stops { display: flex; flex-direction: column; gap: 12px; }
+.stop {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 14px 18px; background: rgba(255,255,255,0.03);
+  border-left: 3px solid; border-radius: 0 2px 2px 0; transition: background 0.2s;
+}
+.stop:hover { background: rgba(255,255,255,0.06); }
+.stop-time { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--dim); min-width: 52px; margin-top: 3px; }
+.stop-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.stop-note { font-size: 12px; color: var(--dim); line-height: 1.5; }
+.stop-cost { font-family: 'Space Mono', monospace; font-size: 11px; margin-top: 6px; display: inline-block; padding: 2px 8px; background: rgba(255,255,255,0.06); border-radius: 100px; }
+.fire-tag {
+  display: inline-block; font-size: 9px; letter-spacing: 2px; font-weight: 700;
+  text-transform: uppercase; padding: 2px 8px; border-radius: 100px; margin-left: 8px; vertical-align: middle;
+}
+.fire-tag.gold { background: rgba(255,209,0,0.15); color: var(--gold); }
+.fire-tag.pink { background: rgba(255,31,107,0.15); color: var(--pink); }
+.fire-tag.teal { background: rgba(0,229,200,0.15); color: var(--teal); }
+.fire-tag.orange { background: rgba(255,140,0,0.15); color: var(--orange); }
+.fire-tag.purple { background: rgba(123,97,255,0.15); color: var(--purple); }
+
+/* Day accent colors */
+.d1 .day-accent, .d1 .stop-name { color: var(--gold); }
+.d1 .city-tag { background: rgba(255,209,0,0.12); color: var(--gold); }
+.d1 .stop { border-color: var(--gold); }
+
+.d2 .day-accent, .d2 .stop-name { color: var(--pink); }
+.d2 .city-tag { background: rgba(255,31,107,0.12); color: var(--pink); }
+.d2 .stop { border-color: var(--pink); }
+
+.d3 .day-accent, .d3 .stop-name { color: var(--coral); }
+.d3 .city-tag { background: rgba(255,107,107,0.12); color: var(--coral); }
+.d3 .stop { border-color: var(--coral); }
+
+.d4 .day-accent, .d4 .stop-name { color: var(--teal); }
+.d4 .city-tag { background: rgba(0,229,200,0.12); color: var(--teal); }
+.d4 .stop { border-color: var(--teal); }
+
+.d5 .day-accent, .d5 .stop-name { color: var(--orange); }
+.d5 .city-tag { background: rgba(255,140,0,0.12); color: var(--orange); }
+.d5 .stop { border-color: var(--orange); }
+
+.d6 .day-accent, .d6 .stop-name { color: var(--purple); }
+.d6 .city-tag { background: rgba(123,97,255,0.12); color: var(--purple); }
+.d6 .stop { border-color: var(--purple); }
+
+.d7 .day-accent, .d7 .stop-name { color: var(--teal); }
+.d7 .city-tag { background: rgba(0,229,200,0.12); color: var(--teal); }
+.d7 .stop { border-color: var(--teal); }
+
+.d8 .day-accent, .d8 .stop-name { color: var(--pink); }
+.d8 .city-tag { background: rgba(255,31,107,0.12); color: var(--pink); }
+.d8 .stop { border-color: var(--pink); }
+
+/* BUDGET */
+#budget { background: rgba(255,209,0,0.03); border-top: 1px solid rgba(255,209,0,0.12); border-bottom: 1px solid rgba(255,209,0,0.12); }
+.budget-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 6vw, 80px); letter-spacing: 2px; margin-bottom: 60px; }
+.budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px; }
+.budget-item {
+  padding: 28px 32px; background: var(--card-bg); border: 1px solid var(--card-border);
+  display: flex; flex-direction: column; gap: 12px; transition: all 0.3s;
+  opacity: 0; transform: translateY(20px);
+}
+.budget-item.visible { opacity: 1; transform: translateY(0); }
+.budget-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+.budget-icon { font-size: 22px; }
+.budget-cat { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); }
+.budget-range { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); letter-spacing: 1px; }
+.budget-bar-track { height: 3px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+.budget-bar-fill { height: 100%; border-radius: 100px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 1s ease-out 0.3s; }
+.budget-bar-fill.visible { transform: scaleX(1); }
+.budget-total {
+  margin-top: 48px; padding: 40px; background: var(--gold);
+  display: flex; justify-content: space-between; align-items: center;
+  opacity: 0; transform: translateY(20px); transition: all 0.6s;
+}
+.budget-total.visible { opacity: 1; transform: translateY(0); }
+.budget-total-label { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 4px; color: var(--black); }
+.budget-total-amount { font-family: 'Bebas Neue', sans-serif; font-size: 56px; color: var(--black); letter-spacing: -1px; }
+.budget-total-sub { font-size: 12px; color: rgba(0,0,0,0.5); font-family: 'Space Mono', monospace; letter-spacing: 1px; }
+
+/* RULES */
+.rules-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 6vw, 80px); letter-spacing: 2px; margin-bottom: 60px; }
+.rules-title .r { color: var(--pink); }
+.rules-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.rule-card {
+  padding: 36px 28px; border: 1px solid var(--card-border); background: var(--card-bg);
+  transition: all 0.3s; opacity: 0; transform: translateY(20px);
+}
+.rule-card.visible { opacity: 1; transform: translateY(0); }
+.rule-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-4px) !important; }
+.rule-emoji { font-size: 28px; margin-bottom: 20px; display: block; }
+.rule-head { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; margin-bottom: 12px; }
+.rule-body { font-size: 13px; line-height: 1.7; color: var(--dim); }
+
+/* FLIGHTS */
+#flights { background: rgba(0,229,200,0.02); }
+.flights-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 6vw, 80px); letter-spacing: 2px; margin-bottom: 60px; }
+.flight-row {
+  display: grid; grid-template-columns: 80px 1fr 1fr 160px 180px;
+  align-items: center; padding: 20px 28px; border: 1px solid var(--card-border);
+  background: var(--card-bg); margin-bottom: 2px; transition: all 0.3s;
+  opacity: 0; transform: translateX(-20px);
+}
+.flight-row.visible { opacity: 1; transform: translateX(0); }
+.flight-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(0,229,200,0.25); }
+.flight-day { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--teal); }
+.flight-route { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 600; }
+.flight-arrow { color: var(--dim); font-size: 18px; }
+.flight-airline { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.flight-type {
+  font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px;
+  padding: 4px 12px; border-radius: 100px; background: rgba(0,229,200,0.1); color: var(--teal); text-align: center;
+}
+.flight-type.ferry { background: rgba(123,97,255,0.1); color: var(--purple); }
+.flight-type.bus { background: rgba(255,107,107,0.1); color: var(--coral); }
+.flight-cost { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); text-align: right; }
+
+/* FOOTER */
+footer {
+  position: relative; z-index: 1; padding: 80px 48px 60px;
+  border-top: 1px solid var(--card-border);
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.footer-big { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 10vw, 130px); line-height: 0.85; letter-spacing: -2px; }
+.footer-big .g { color: var(--gold); }
+.footer-big .p { color: var(--pink); }
+.footer-meta { text-align: right; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--dim); line-height: 2; }
+
+/* ANIMATIONS */
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes scrollPulse { 0%, 100% { opacity: 1; transform: scaleY(1); } 50% { opacity: 0.3; transform: scaleY(0.5); } }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: rgba(255,209,0,0.3); border-radius: 2px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-days { display: none; }
+  section, #hero-wrapper { padding-left: 24px; padding-right: 24px; }
+  .hero-overlay { padding: 0 24px; }
+  .route-strip { padding: 24px; }
+  .day-card { grid-template-columns: 1fr; }
+  .day-left { border-right: none; border-bottom: 1px solid var(--card-border); }
+  .rules-grid { grid-template-columns: repeat(2, 1fr); }
+  .flight-row { grid-template-columns: 60px 1fr 1fr; gap: 8px; }
+  .flight-type, .flight-cost { display: none; }
+  footer { flex-direction: column; gap: 40px; align-items: flex-start; }
+  .footer-meta { text-align: left; }
+  .hero-meta { flex-wrap: wrap; gap: 24px; }
+  .section-image .img-label { left: 24px; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-text">LOADING THAILAND</div><div class="loader-bar"><div class="loader-fill"></div></div></div>
+<div id="scroll-progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particles"></canvas>
+
+<nav id="navbar">
+  <div class="nav-logo">TH 🇹🇭</div>
+  <div class="nav-days">
+    <a href="#day1" class="nav-day active">D1</a><a href="#day2" class="nav-day">D2</a>
+    <a href="#day3" class="nav-day">D3</a><a href="#day4" class="nav-day">D4</a>
+    <a href="#day5" class="nav-day">D5</a><a href="#day6" class="nav-day">D6</a>
+    <a href="#day7" class="nav-day">D7</a><a href="#day8" class="nav-day">D8</a>
+  </div>
+  <div class="nav-tag">MAY 17–24 · 8 PEOPLE</div>
+</nav>
+
+<!-- HERO IMAGE SEQUENCE -->
+<div id="hero-wrapper">
+  <div id="hero-sticky">
+    <div class="hero-frame" style="background-image:url(images/hero.png);opacity:1"></div>
+    <div class="hero-frame" style="background-image:url(images/bangkok.png)"></div>
+    <div class="hero-frame" style="background-image:url(images/pattaya.png)"></div>
+    <div class="hero-frame" style="background-image:url(images/krabi.png)"></div>
+    <div class="hero-frame" style="background-image:url(images/phi-phi.png)"></div>
+    <div class="hero-frame" style="background-image:url(images/phuket.png)"></div>
+
+    <div class="hero-location" style="color:var(--gold)">BANGKOK</div>
+    <div class="hero-location" style="color:var(--coral)">PATTAYA</div>
+    <div class="hero-location" style="color:var(--teal)">KRABI</div>
+    <div class="hero-location" style="color:var(--purple)">PHI PHI</div>
+    <div class="hero-location" style="color:var(--pink)">PHUKET</div>
+
+    <div class="hero-overlay">
+      <p class="hero-overline">MAY 2025 · BENGALURU → BANGKOK → PATTAYA → KRABI → PHUKET</p>
+      <h1 class="hero-title"><span class="gold">THAI</span>LAND<br><span class="pink">OFF</span> THE<br><span class="teal">MAP</span></h1>
+      <div class="hero-meta">
+        <div class="hero-stat"><span class="label">TRAVELLERS</span><div class="value g">8</div></div>
+        <div class="hero-stat"><span class="label">NIGHTS</span><div class="value p">7</div></div>
+        <div class="hero-stat"><span class="label">BUDGET/PERSON</span><div class="value t">₹70K</div></div>
+        <div class="hero-stat"><span class="label">TOURIST BUSES</span><div class="value" style="color:var(--dim)">ZERO</div></div>
+      </div>
+    </div>
+    <div class="scroll-indicator"><div class="scroll-line"></div><span>SCROLL</span></div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="route-strip"><div class="route-text">
+BANGKOK &nbsp;<span class="route-sep">→</span>&nbsp; PATTAYA &nbsp;<span class="route-sep">→</span>&nbsp; KRABI &nbsp;<span class="route-sep">·</span>&nbsp; RAILAY BEACH &nbsp;<span class="route-sep">·</span>&nbsp; PHI PHI ISLAND &nbsp;<span class="route-sep">→</span>&nbsp; PHUKET &nbsp;<span class="route-sep">·</span>&nbsp; BANGLA ROAD &nbsp;<span class="route-sep">·</span>&nbsp; ILLUZION &nbsp;<span class="route-sep">→</span>&nbsp;
+BANGKOK &nbsp;<span class="route-sep">→</span>&nbsp; PATTAYA &nbsp;<span class="route-sep">→</span>&nbsp; KRABI &nbsp;<span class="route-sep">·</span>&nbsp; RAILAY BEACH &nbsp;<span class="route-sep">·</span>&nbsp; PHI PHI ISLAND &nbsp;<span class="route-sep">→</span>&nbsp; PHUKET &nbsp;<span class="route-sep">·</span>&nbsp; BANGLA ROAD &nbsp;<span class="route-sep">·</span>&nbsp; ILLUZION &nbsp;<span class="route-sep">→</span>&nbsp;
+</div></div>
+
+<!-- BANGKOK IMAGE -->
+<div class="section-image"><img src="images/bangkok.png" alt="Bangkok"><div class="img-label" style="color:var(--gold)">BANG<br>KOK</div></div>
+
+<!-- DAYS -->
+<section id="days">
+  <div class="days-header">
+    <div><p class="section-label">THE ITINERARY</p><h2 class="days-title">8 DAYS.<br>ZERO REGRETS.</h2></div>
+    <p class="days-subtitle">Local mindset. Traveller energy. No package tour energy anywhere near this plan.</p>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="day-card d1" id="day1" data-delay="0">
+    <div class="day-left" data-day="1">
+      <div><div class="day-number"><span class="day-accent">01</span></div><div class="day-date">SAT · MAY 17</div></div>
+      <div><div class="day-city">BANGKOK</div><span class="city-tag">ARRIVE</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">SKIP KHAO SAN.<br>GO LOCAL.</h3>
+      <p class="day-desc">Land and drop bags near Sukhumvit — BTS access everywhere, local food everywhere. Khao San Road is for gap year kids from Europe.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">7 PM</span><div class="stop-content"><div class="stop-name">Yaowarat Road — Chinatown <span class="fire-tag gold">MUST</span></div><div class="stop-note">Grilled prawns, oyster omelette, mango sticky rice, boat noodles. This strip explodes at 7 PM.</div><span class="stop-cost">₹300–500 / feast</span></div></div>
+        <div class="stop"><span class="stop-time">11 PM</span><div class="stop-content"><div class="stop-name">Sing Sing Theater — Soi 45 <span class="fire-tag pink">HIDDEN GEM</span></div><div class="stop-note">Art deco opium den aesthetic, incredible DJ sets. Where people who actually live in Bangkok go.</div><span class="stop-cost">Free entry</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-card d2" id="day2" data-delay="80">
+    <div class="day-left" data-day="2">
+      <div><div class="day-number"><span class="day-accent">02</span></div><div class="day-date">SUN · MAY 18</div></div>
+      <div><div class="day-city">BANGKOK</div><span class="city-tag">MARKETS + RCA</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">CHATUCHAK,<br>LUMPHINI & RCA.</h3>
+      <p class="day-desc">Skip hotel breakfast. Walk to a sidewalk cart. Pad Kra Pao + egg for ₹80. That's how Bangkok mornings start.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">MORNING</span><div class="stop-content"><div class="stop-name">Chatuchak Weekend Market</div><div class="stop-note">Vintage Thai streetwear, local artist prints. Bargain at 40% of asking. 3 hours minimum.</div></div></div>
+        <div class="stop"><span class="stop-time">ARVO</span><div class="stop-content"><div class="stop-name">Lumphini Park</div><div class="stop-note">Cold coconut ₹60. Tai Chi. Take a tuk-tuk, not Uber.</div><span class="stop-cost">₹60 coconut</span></div></div>
+        <div class="stop"><span class="stop-time">11 PM</span><div class="stop-content"><div class="stop-name">RCA — Royal City Avenue <span class="fire-tag pink">CLUBBING</span></div><div class="stop-note">Route 66 for hip-hop/EDM · Onyx for underground electronic. Pre-game at 7-Eleven (Chang ₹60).</div><span class="stop-cost">₹60 Chang + drinks</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATTAYA IMAGE -->
+</section>
+<div class="section-image"><img src="images/pattaya.png" alt="Pattaya"><div class="img-label" style="color:var(--coral)">PAT<br>TAYA</div></div>
+<section>
+
+  <!-- DAY 3: PATTAYA (NEW) -->
+  <div class="day-card d3" id="day3" data-delay="0">
+    <div class="day-left" data-day="3">
+      <div><div class="day-number"><span class="day-accent">03</span></div><div class="day-date">MON · MAY 19</div></div>
+      <div><div class="day-city">PATTAYA</div><span class="city-tag">BEACH + NIGHTLIFE</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">WALKING STREET.<br>NEON CHAOS.</h3>
+      <p class="day-desc">2-hour bus from Bangkok's Ekkamai station (₹250). Pattaya hits different — raw energy, beach by day, neon madness by night.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">MORNING</span><div class="stop-content"><div class="stop-name">Bus to Pattaya <span class="fire-tag orange">2 HRS</span></div><div class="stop-note">First-class bus from Ekkamai, AC, cheap. Arrive by noon. Check into beach-side hotel.</div><span class="stop-cost">₹250 / person</span></div></div>
+        <div class="stop"><span class="stop-time">ARVO</span><div class="stop-content"><div class="stop-name">Pattaya Beach + Sanctuary of Truth <span class="fire-tag teal">EPIC</span></div><div class="stop-note">Jet ski on the beach, then visit the Sanctuary of Truth — an all-wood temple carved entirely by hand. Mind-blowing architecture.</div><span class="stop-cost">₹400 entry</span></div></div>
+        <div class="stop"><span class="stop-time">10 PM</span><div class="stop-content"><div class="stop-name">Walking Street <span class="fire-tag pink">LEGENDARY</span></div><div class="stop-note">1km of pure neon insanity. Clubs, live music, rooftop bars. This is Thailand's most famous party strip. Stay until 3 AM.</div><span class="stop-cost">Drinks from ₹200</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KRABI IMAGE -->
+</section>
+<div class="section-image"><img src="images/krabi.png" alt="Krabi"><div class="img-label" style="color:var(--teal)">KRA<br>BI</div></div>
+<section>
+
+  <!-- DAY 4 -->
+  <div class="day-card d4" id="day4" data-delay="0">
+    <div class="day-left" data-day="4">
+      <div><div class="day-number"><span class="day-accent">04</span></div><div class="day-date">TUE · MAY 20</div></div>
+      <div><div class="day-city">KRABI</div><span class="city-tag">FLY IN</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">FLY, LAND,<br>CLIMB 1,237 STEPS.</h3>
+      <p class="day-desc">Early flight DMK → KBV. AirAsia, ~1.5 hours. Base yourself in Ao Nang, not Krabi Town.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">AM FLIGHT</span><div class="stop-content"><div class="stop-name">Don Mueang → Krabi Airport</div><div class="stop-note">AirAsia. Land by noon. 3-star room in Ao Nang ₹2,500–3,500.</div><span class="stop-cost">₹4,000–6,500 / person</span></div></div>
+        <div class="stop"><span class="stop-time">4:30 PM</span><div class="stop-content"><div class="stop-name">Tiger Cave Temple — 1,237 Steps <span class="fire-tag teal">EPIC</span></div><div class="stop-note">Brutal climb. Time it so you hit the top at exact sunset. 360° view — jungle, sea, limestone karsts.</div><span class="stop-cost">Free · tuk-tuk ₹300</span></div></div>
+        <div class="stop"><span class="stop-time">EVENING</span><div class="stop-content"><div class="stop-name">Ao Nang Beachfront</div><div class="stop-note">Cold Singha. Feet in the sand. Local seafood shack. You've earned it.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 5 -->
+  <div class="day-card d5" id="day5" data-delay="80">
+    <div class="day-left" data-day="5">
+      <div><div class="day-number"><span class="day-accent">05</span></div><div class="day-date">WED · MAY 21</div></div>
+      <div><div class="day-city">KRABI</div><span class="city-tag">RAILAY</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">RAILAY BEACH.<br>THE REASON KRABI EXISTS.</h3>
+      <p class="day-desc">No roads to the mainland. Longtail boat only (100 THB, 15 mins). Limestone cliffs rising straight out of the sea.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">MORNING</span><div class="stop-content"><div class="stop-name">Rock Climbing on Railay Cliffs <span class="fire-tag gold">UNFORGETTABLE</span></div><div class="stop-note">Half-day guided session. Beginners welcome. One of the most famous climbing spots in the world.</div><span class="stop-cost">₹2,000–3,000 / person</span></div></div>
+        <div class="stop"><span class="stop-time">5 PM</span><div class="stop-content"><div class="stop-name">The Last Bar — Railay West</div><div class="stop-note">Last bar before the jungle. Cheap beers (60 THB), hammocks, waves.</div><span class="stop-cost">60 THB beer</span></div></div>
+        <div class="stop"><span class="stop-time">9 PM</span><div class="stop-content"><div class="stop-name">Bamboo Beach Club <span class="fire-tag pink">4.8 STARS</span></div><div class="stop-note">Infinity pool, fire shows, resident DJs, shisha. Krabi's real party scene.</div><span class="stop-cost">₹1,500–2,000</span></div></div>
+      </div>
+    </div>
+  </div>
+
+
+</section>
+
+<!-- PHI PHI IMAGE -->
+<div class="section-image"><img src="images/phi-phi.png" alt="Phi Phi Islands"><div class="img-label" style="color:var(--purple)">PHI<br>PHI</div></div>
+<section>
+
+  <!-- DAY 6 -->
+  <div class="day-card d6" id="day6" data-delay="0">
+    <div class="day-left" data-day="6">
+      <div><div class="day-number"><span class="day-accent">06</span></div><div class="day-date">THU · MAY 22</div></div>
+      <div><div class="day-city">PHI PHI</div><span class="city-tag">PRIVATE BOAT</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">PRIVATE SPEEDBOAT.<br>YOUR OWN RULES.</h3>
+      <p class="day-desc">8 people = private speedboat. Don't book a group tour — hire your own boat and go wherever you want.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">ALL DAY</span><div class="stop-content"><div class="stop-name">Phi Phi Private Speedboat <span class="fire-tag gold">THE DAY</span></div><div class="stop-note">Maya Bay · Monkey Beach · Viking Cave · Loh Samah Bay for snorkelling. Bring drinks + speaker from 7-Eleven.</div><span class="stop-cost">₹3,000–3,500 pp</span></div></div>
+        <div class="stop"><span class="stop-time">EVENING</span><div class="stop-content"><div class="stop-name">Ferry to Phuket — Rassada Pier</div><div class="stop-note">Passenger ferry from Krabi Town. 2 hours, scenic. Arrive in Phuket like you crossed something.</div><span class="stop-cost">₹900–1,200 / person</span></div></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- PHUKET IMAGE -->
+<div class="section-image"><img src="images/phuket.png" alt="Phuket"><div class="img-label" style="color:var(--pink)">PHU<br>KET</div></div>
+<section>
+
+  <!-- DAY 7 -->
+  <div class="day-card d7" id="day7" data-delay="0">
+    <div class="day-left" data-day="7">
+      <div><div class="day-number"><span class="day-accent">07</span></div><div class="day-date">FRI · MAY 23</div></div>
+      <div><div class="day-city">PHUKET</div><span class="city-tag">PATONG</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">PATONG BEACH.<br>BANGLA ROAD. ILLUZION.</h3>
+      <p class="day-desc">Morning: water sports. Evening: skip the mall. Night: Phuket's crown jewel club.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">MORNING</span><div class="stop-content"><div class="stop-name">Patong Beach — Jet Skis + Parasailing</div><div class="stop-note">Rent scooters ₹500/day and ride the coastal road. That's the locals' way.</div><span class="stop-cost">Scooter ₹500/day</span></div></div>
+        <div class="stop"><span class="stop-time">EVENING</span><div class="stop-content"><div class="stop-name">Kata Night Market</div><div class="stop-note">Local food ₹200–400 full meal. Real street shopping. Buy souvenirs HERE.</div><span class="stop-cost">₹200–400</span></div></div>
+        <div class="stop"><span class="stop-time">11 PM</span><div class="stop-content"><div class="stop-name">Bangla Road → Illuzion Club <span class="fire-tag teal">CROWN JEWEL</span></div><div class="stop-note">Walk Bangla for an hour. Then Illuzion — 5,000-person capacity, world-class DJs. Book a table.</div><span class="stop-cost">₹1,000–1,250 pp</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 8 -->
+  <div class="day-card d8" id="day8" data-delay="80">
+    <div class="day-left" data-day="8">
+      <div><div class="day-number"><span class="day-accent">08</span></div><div class="day-date">SAT · MAY 24</div></div>
+      <div><div class="day-city">PHUKET</div><span class="city-tag">FINAL DAY</span></div>
+    </div>
+    <div class="day-right">
+      <h3 class="day-headline">SCOOTERS, VIEWS,<br>FINAL SEND-OFF.</h3>
+      <p class="day-desc">All 8 rent scooters. One last viewpoint. One last Thai massage. One last som tam. Then full Bangla Road send-off.</p>
+      <div class="stops">
+        <div class="stop"><span class="stop-time">MORNING</span><div class="stop-content"><div class="stop-name">Kata Noi Viewpoint — Three Bays</div><div class="stop-note">Three bays visible simultaneously. Free. No tour bus. All 8 on scooters to the top.</div><span class="stop-cost">Free</span></div></div>
+        <div class="stop"><span class="stop-time">ARVO</span><div class="stop-content"><div class="stop-name">Last Beach Swim + Thai Massage</div><div class="stop-note">60-minute Thai massage. You need it after this week.</div><span class="stop-cost">₹600 for 60 min</span></div></div>
+        <div class="stop"><span class="stop-time">NIGHT</span><div class="stop-content"><div class="stop-name">Full Bangla Road Send-Off <span class="fire-tag pink">GO BIG</span></div><div class="stop-note">No agenda. No plan. You know the drill now. Make it count.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- FLIGHTS -->
+<section id="flights">
+  <p class="section-label">TRANSPORT BREAKDOWN</p>
+  <h2 class="flights-title">BOOK THESE.<br><span style="color:var(--teal)">NOW.</span></h2>
+  <div class="flight-row" data-delay="0"><div class="flight-day">D3</div><div class="flight-route"><span>BKK</span><span class="flight-arrow">→</span><span>PATTAYA</span></div><div class="flight-airline">BUS · EKKAMAI · 2 HRS</div><div class="flight-type bus">BUS</div><div class="flight-cost">₹250</div></div>
+  <div class="flight-row" data-delay="80"><div class="flight-day">D4</div><div class="flight-route"><span>DMK</span><span class="flight-arrow">→</span><span>KBV</span></div><div class="flight-airline">AIRASIA · 1.5 HRS</div><div class="flight-type">FLIGHT</div><div class="flight-cost">₹4,000–6,500</div></div>
+  <div class="flight-row" data-delay="160"><div class="flight-day">D6</div><div class="flight-route"><span>KRABI</span><span class="flight-arrow">→</span><span>PHUKET</span></div><div class="flight-airline">PASSENGER FERRY · 2 HRS</div><div class="flight-type ferry">FERRY</div><div class="flight-cost">₹900–1,200</div></div>
+  <div class="flight-row" data-delay="240"><div class="flight-day">D8</div><div class="flight-route"><span>HKT</span><span class="flight-arrow">→</span><span>BKK</span></div><div class="flight-airline">AIRASIA / THAI LION · 1 HR</div><div class="flight-type">FLIGHT</div><div class="flight-cost">₹3,500–5,000</div></div>
+</section>
+
+<!-- BUDGET -->
+<section id="budget">
+  <p class="section-label">THE MONEY</p>
+  <h2 class="budget-title">₹70K.<br><span style="color:var(--gold)">SPEND SMART.</span></h2>
+  <div class="budget-grid">
+    <div class="budget-item" data-delay="0"><span class="budget-icon">🏨</span><div class="budget-cat">HOTELS</div><div class="budget-range">₹14,000–18,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:25%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">2N Bangkok + 1N Pattaya + 2N Krabi + 2N Phuket</div></div>
+    <div class="budget-item" data-delay="80"><span class="budget-icon">✈️</span><div class="budget-cat">FLIGHTS + TRANSPORT</div><div class="budget-range">₹9,000–13,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:18%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">Domestic flights, ferry, bus. Book ASAP.</div></div>
+    <div class="budget-item" data-delay="160"><span class="budget-icon">🍜</span><div class="budget-cat">FOOD</div><div class="budget-range">₹5,000–7,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:10%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">All 8 days, local-style. No hotel restaurants.</div></div>
+    <div class="budget-item" data-delay="240"><span class="budget-icon">🏄</span><div class="budget-cat">ACTIVITIES</div><div class="budget-range">₹10,000–13,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:19%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">Phi Phi boat, rock climbing, jet ski, Sanctuary of Truth</div></div>
+    <div class="budget-item" data-delay="320"><span class="budget-icon">🛍️</span><div class="budget-cat">SHOPPING</div><div class="budget-range">₹6,000–10,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:13%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">Chatuchak, Kata Market, Ao Nang</div></div>
+    <div class="budget-item" data-delay="400"><span class="budget-icon">🏍️</span><div class="budget-cat">TRANSPORT</div><div class="budget-range">₹3,000–4,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:7%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">Grab, scooters, longtails, tuk-tuks</div></div>
+    <div class="budget-item" data-delay="480"><span class="budget-icon">🍹</span><div class="budget-cat">NIGHTLIFE</div><div class="budget-range">₹9,000–12,000</div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:17%"></div></div><div style="font-size:12px;color:var(--dim);line-height:1.5">Sing Sing · RCA · Walking Street · Illuzion · Bangla</div></div>
+  </div>
+  <div class="budget-total"><div><div class="budget-total-label">TOTAL PER PERSON</div><div class="budget-total-sub">STAY DISCIPLINED ON SHOPPING + DRINKING</div></div><div><div class="budget-total-amount">₹56K–77K</div></div></div>
+</section>
+
+<!-- RULES -->
+<section id="rules">
+  <p class="section-label">THE COMMANDMENTS</p>
+  <h2 class="rules-title">LOCAL <span class="r">RULES.</span><br>DON'T BREAK THESE.</h2>
+  <div class="rules-grid">
+    <div class="rule-card"><span class="rule-emoji">🍜</span><div class="rule-head" style="color:var(--gold)">EAT</div><p class="rule-body">7-Eleven for pre-drinks. Street carts for breakfast. Night markets for dinner. Restaurants only for something special.</p></div>
+    <div class="rule-card"><span class="rule-emoji">🏍️</span><div class="rule-head" style="color:var(--pink)">MOVE</div><p class="rule-body">Scooters > Grab > tuk-tuk > walking. Negotiate every tuk-tuk before getting in.</p></div>
+    <div class="rule-card"><span class="rule-emoji">🎵</span><div class="rule-head" style="color:var(--teal)">PARTY</div><p class="rule-body">Pre-drink at 7-Eleven. Arrive at clubs after 11 PM. Leave when you're the last ones standing.</p></div>
+    <div class="rule-card"><span class="rule-emoji">🛍️</span><div class="rule-head" style="color:var(--orange)">BUY</div><p class="rule-body">Chatuchak and local markets only. Never buy anything with an elephant on it.</p></div>
+    <div class="rule-card"><span class="rule-emoji">💳</span><div class="rule-head" style="color:var(--purple)">CASH</div><p class="rule-body">Carry Thai Baht. ATMs charge ₹400–600. Get a Niyo Global card — zero forex fees.</p></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div><div class="footer-big">SEE<br>YOU<br><span class="g">IN</span><br><span class="p">BKK</span></div></div>
+  <div class="footer-meta">
+    <div>THAILAND 🇹🇭</div>
+    <div>MAY 17–24, 2025</div>
+    <div>8 TRAVELLERS</div>
+    <div style="margin-top:16px;color:var(--gold)">BOOK FLIGHTS NOW.</div>
+    <div>PRICES GO UP FAST.</div>
+  </div>
+</footer>
+
+<!-- GSAP CDN -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+// ── REGISTER GSAP PLUGINS ──
+gsap.registerPlugin(ScrollTrigger);
+
+// ── LOADER ──
+const loader = document.getElementById('loader');
+const loaderFill = document.querySelector('.loader-fill');
+const images = document.querySelectorAll('.hero-frame, .section-image img');
+let loaded = 0;
+const total = images.length || 1;
+
+function checkLoaded() {
+  loaded++;
+  loaderFill.style.width = Math.min((loaded / total) * 100, 100) + '%';
+  if (loaded >= total) {
+    setTimeout(() => {
+      loader.classList.add('hidden');
+      document.querySelector('nav').classList.add('visible');
+      initAnimations();
+    }, 400);
+  }
+}
+
+// Preload images
+images.forEach(img => {
+  if (img.tagName === 'IMG') {
+    if (img.complete) checkLoaded();
+    else { img.onload = checkLoaded; img.onerror = checkLoaded; }
+  } else {
+    // div with background-image
+    const bg = getComputedStyle(img).backgroundImage;
+    if (bg && bg !== 'none') {
+      const url = bg.match(/url\(["']?(.+?)["']?\)/);
+      if (url) {
+        const i = new Image();
+        i.onload = checkLoaded;
+        i.onerror = checkLoaded;
+        i.src = url[1];
+      } else checkLoaded();
+    } else checkLoaded();
+  }
+});
+
+// Fallback
+setTimeout(() => {
+  if (!loader.classList.contains('hidden')) {
+    loader.classList.add('hidden');
+    document.querySelector('nav').classList.add('visible');
+    initAnimations();
+  }
+}, 4000);
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button, .day-card, .budget-item, .rule-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '52px'; ring.style.height = '52px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+  });
+});
+
+// ── PARTICLES ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+const COLORS = ['rgba(255,209,0,', 'rgba(255,31,107,', 'rgba(0,229,200,'];
+for (let i = 0; i < 70; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.5 + 0.3, vx: (Math.random() - 0.5) * 0.3,
+    vy: -Math.random() * 0.4 - 0.1, color: COLORS[Math.floor(Math.random() * 3)],
+    alpha: Math.random() * 0.4 + 0.05, pulse: Math.random() * Math.PI * 2
+  });
+}
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.pulse += 0.01;
+    const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + a + ')'; ctx.fill();
+    p.x += p.vx; p.y += p.vy;
+    if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
+    if (p.x < -5) p.x = W + 5;
+    if (p.x > W + 5) p.x = -5;
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── SCROLL PROGRESS BAR ──
+const progressBar = document.getElementById('scroll-progress');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  progressBar.style.width = (scrolled * 100) + '%';
+});
+
+// ── MAIN ANIMATION INIT ──
+function initAnimations() {
+  // HERO IMAGE SEQUENCE
+  const heroFrames = gsap.utils.toArray('.hero-frame');
+  const heroOverline = document.querySelector('.hero-overline');
+  const heroMeta = document.querySelector('.hero-meta');
+  const heroLocations = gsap.utils.toArray('.hero-location');
+
+  // Fade in initial hero content
+  gsap.to(heroOverline, { opacity: 1, y: 0, duration: 1, delay: 0.3 });
+  gsap.to('.hero-title', { opacity: 1, y: 0, duration: 1, delay: 0.5 });
+  gsap.to(heroMeta, { opacity: 1, y: 0, duration: 1, delay: 0.8 });
+
+  // Hero scroll-driven image crossfade
+  if (heroFrames.length > 1) {
+    const frameCount = heroFrames.length;
+    ScrollTrigger.create({
+      trigger: '#hero-wrapper',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.5,
+      onUpdate: (self) => {
+        const progress = self.progress;
+        const segment = 1 / (frameCount - 1);
+
+        heroFrames.forEach((frame, i) => {
+          const frameStart = i * segment;
+          const frameEnd = (i + 1) * segment;
+
+          if (i === 0) {
+            // First frame: visible at start, fades out
+            frame.style.opacity = progress < segment ? 1 - (progress / segment) : 0;
+          } else if (i === frameCount - 1) {
+            // Last frame: fades in at the end
+            frame.style.opacity = progress > frameStart ? (progress - frameStart) / segment : 0;
+          } else {
+            // Middle frames: fade in then out
+            if (progress >= frameStart && progress < frameEnd) {
+              const localProgress = (progress - frameStart) / segment;
+              frame.style.opacity = localProgress < 0.5 ? localProgress * 2 : 2 - localProgress * 2;
+            } else {
+              frame.style.opacity = 0;
+            }
+          }
+
+          // Ken Burns zoom effect
+          const scale = 1 + (progress * 0.15);
+          frame.style.transform = `scale(${scale})`;
+        });
+
+        // Fade out hero text, fade in location labels
+        const heroContent = document.querySelector('.hero-overlay');
+        if (progress < 0.15) {
+          heroContent.style.opacity = 1;
+        } else if (progress < 0.25) {
+          heroContent.style.opacity = 1 - ((progress - 0.15) / 0.1);
+        } else {
+          heroContent.style.opacity = 0;
+        }
+
+        // Show location labels at specific scroll positions
+        heroLocations.forEach((loc, i) => {
+          const locStart = (i + 1) * segment - segment * 0.3;
+          const locEnd = (i + 1) * segment + segment * 0.3;
+          if (progress >= locStart && progress <= locEnd) {
+            const localP = (progress - locStart) / (locEnd - locStart);
+            const fade = localP < 0.3 ? localP / 0.3 : localP > 0.7 ? (1 - localP) / 0.3 : 1;
+            loc.style.opacity = Math.max(0, Math.min(1, fade));
+            loc.style.transform = `translate(-50%, -50%) translateY(${(1 - fade) * 20}px)`;
+          } else {
+            loc.style.opacity = 0;
+          }
+        });
+
+        // Scroll indicator fade
+        const scrollInd = document.querySelector('.scroll-indicator');
+        if (scrollInd) scrollInd.style.opacity = Math.max(0, 1 - progress * 5);
+      }
+    });
+  }
+
+  // SECTION IMAGES PARALLAX
+  gsap.utils.toArray('.section-image img').forEach(img => {
+    gsap.to(img, {
+      y: -60,
+      scale: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: img.parentElement,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+  });
+
+  // DAY CARDS, BUDGET, RULES, FLIGHTS - scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const delay = parseInt(e.target.dataset.delay || 0);
+        setTimeout(() => {
+          e.target.classList.add('visible');
+          const bar = e.target.querySelector('.budget-bar-fill');
+          if (bar) bar.classList.add('visible');
+        }, delay);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.day-card, .budget-item, .rule-card, .flight-row, .budget-total').forEach(el => {
+    obs.observe(el);
+  });
+
+  // ACTIVE NAV
+  const dayEls = document.querySelectorAll('[id^=day]');
+  const navLinks = document.querySelectorAll('.nav-day');
+  const scrollObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  dayEls.forEach(el => scrollObs.observe(el));
+
+  // RULE CARD STAGGER
+  document.querySelectorAll('.rule-card').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+  });
+
+  // SECTION LABEL ANIMATIONS
+  gsap.utils.toArray('.section-label, .days-title, .budget-title, .rules-title, .flights-title').forEach(el => {
+    gsap.from(el, {
+      opacity: 0, y: 30,
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+      duration: 0.8, ease: 'power2.out'
+    });
+  });
+
+  // IMG LABEL ANIMATIONS
+  gsap.utils.toArray('.img-label').forEach(el => {
+    gsap.from(el, {
+      opacity: 0, x: -40,
+      scrollTrigger: { trigger: el.parentElement, start: 'top 70%', toggleActions: 'play none none none' },
+      duration: 1, ease: 'power3.out'
+    });
+  });
+
+  // FOOTER ANIMATION
+  gsap.from('.footer-big', {
+    opacity: 0, y: 60,
+    scrollTrigger: { trigger: 'footer', start: 'top 80%' },
+    duration: 1.2, ease: 'power3.out'
+  });
+}
+
+</script>
+</body>
+</html>
